@@ -1,0 +1,1658 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Guild Quest | 654355 กายภาพบำบัดทางระบบประสาท 2</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Cinzel, Sarabun, Kanit, Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;600;700&family=Kanit:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            fantasy: ['Cinzel', 'Kanit', 'serif'],
+            heading: ['Kanit', 'sans-serif'],
+            body: ['Sarabun', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            tavern: {
+              950: '#0b0e14',
+              900: '#121722',
+              800: '#1b2232',
+              700: '#273147',
+            },
+            gold: {
+              300: '#fde08d',
+              400: '#f5c451',
+              500: '#d4a017',
+              600: '#a6780c',
+            },
+            parchment: {
+              100: '#fcf8ee',
+              200: '#f5ebd6',
+              300: '#e8d6b3',
+              800: '#4a3723',
+              900: '#2e2012',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #0b0e14;
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(212, 160, 23, 0.12) 0%, transparent 45%),
+        radial-gradient(circle at 85% 80%, rgba(16, 185, 129, 0.10) 0%, transparent 45%),
+        linear-gradient(180deg, #0b0e14 0%, #121722 100%);
+      min-height: 100vh;
+      color: #f3f4f6;
+      font-family: 'Sarabun', 'Inter', sans-serif;
+    }
+
+    .fantasy-card {
+      background: linear-gradient(145deg, rgba(27, 34, 50, 0.95), rgba(18, 23, 34, 0.98));
+      border: 1px solid rgba(212, 160, 23, 0.35);
+      box-shadow: 0 12px 32px -4px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(253, 224, 141, 0.15);
+    }
+
+    .parchment-scroll {
+      background: linear-gradient(135deg, #fcf8ee 0%, #f3e6cb 55%, #ebd8b4 100%);
+      color: #2e2012;
+      border: 2px solid #b8860b;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.75), inset 0 0 24px rgba(166, 120, 12, 0.22);
+    }
+
+    .gold-btn {
+      background: linear-gradient(180deg, #f5c451 0%, #d4a017 100%);
+      color: #1a1205;
+      font-family: 'Kanit', sans-serif;
+      font-weight: 600;
+      border: 1px solid #fde08d;
+      box-shadow: 0 4px 14px rgba(212, 160, 23, 0.35);
+      transition: all 0.2s ease;
+    }
+
+    .gold-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      filter: brightness(1.06);
+      box-shadow: 0 6px 20px rgba(212, 160, 23, 0.5);
+    }
+
+    .gold-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .emerald-btn {
+      background: linear-gradient(180deg, #10b981 0%, #059669 100%);
+      color: #ffffff;
+      font-family: 'Kanit', sans-serif;
+      font-weight: 600;
+      border: 1px solid #6ee7b7;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.3);
+      transition: all 0.2s ease;
+    }
+
+    .emerald-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      filter: brightness(1.06);
+    }
+
+    /* Custom Scrollbar for Student Dropdown */
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: #121722;
+      border-radius: 8px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #a6780c;
+      border-radius: 8px;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 12px rgba(239, 68, 68, 0.4); }
+      50% { box-shadow: 0 0 24px rgba(239, 68, 68, 0.85); }
+    }
+
+    .danger-pulse {
+      animation: pulseGlow 0.8s infinite;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-gold-500 selection:text-tavern-950">
+
+  <!-- Toast Notification Banner (Replaces alert()) -->
+  <div id="toast-box" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden max-w-md w-[92%] rounded-xl px-4 py-3 shadow-2xl border transition-all duration-300 flex items-center gap-3">
+    <i id="toast-icon" class="fa-solid fa-scroll text-lg"></i>
+    <p id="toast-message" class="text-sm font-medium"></p>
+  </div>
+
+  <!-- Top Navigation / Guild Header -->
+  <header class="border-b border-gold-500/25 bg-tavern-950/85 backdrop-blur-md sticky top-0 z-30">
+    <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-gold-400 to-gold-600 flex items-center justify-center text-tavern-950 shadow-lg shrink-0">
+          <i class="fa-solid fa-shield-halved text-lg"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-xs font-semibold uppercase tracking-wider text-gold-400 bg-gold-500/10 border border-gold-500/30 px-2 py-0.5 rounded-md">
+              คณะสหเวชศาสตร์ ม.นเรศวร
+            </span>
+            <span class="text-xs text-emerald-400 font-medium hidden sm:inline">• รวม 2.00 คะแนน</span>
+          </div>
+          <h1 class="font-heading text-sm sm:text-base font-bold text-white leading-tight mt-0.5">
+            654355 กายภาพบำบัดทางระบบประสาท 2
+          </h1>
+        </div>
+      </div>
+
+      <!-- GM / Teacher Control Button -->
+      <button onclick="openGmAuthModal()" title="แผงควบคุมผู้สอน (GM Panel)" class="text-xs text-gray-400 hover:text-gold-300 border border-gray-700 hover:border-gold-500/50 bg-tavern-800/80 px-3 py-2 rounded-xl flex items-center gap-1.5 transition shrink-0">
+        <i class="fa-solid fa-hat-wizard text-gold-400"></i>
+        <span>GM</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="max-w-4xl mx-auto px-4 py-6 sm:py-8">
+
+    <!-- Banner Title -->
+    <div class="text-center mb-6 sm:mb-8">
+      <p class="font-fantasy text-xs sm:text-sm tracking-[0.2em] text-gold-400 uppercase mb-1">
+        <i class="fa-solid fa-sparkles mr-1"></i> Adventurer's Clinical Trial <i class="fa-solid fa-sparkles ml-1"></i>
+      </p>
+      <h2 class="font-fantasy text-2xl sm:text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-gold-300 via-gold-400 to-amber-200 drop-shadow">
+        Guild Quest: Peripheral Nervous System Disorders
+      </h2>
+      <p class="text-xs sm:text-sm text-gray-300 mt-1.5 max-w-2xl mx-auto">
+        ภารกิจทดสอบความรู้ระหว่างบรรยายและปฏิบัติการ • ปลดล็อกทีละด่านตามรหัสที่อาจารย์แจ้งในชั้นเรียน
+      </p>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 1: CHARACTER & PARTY SELECTION (STUDENT LOGIN)                   -->
+    <!-- ===================================================================== -->
+    <section id="view-login" class="fantasy-card rounded-2xl p-5 sm:p-8 max-w-2xl mx-auto">
+      <div class="flex items-center gap-3 pb-4 mb-5 border-b border-gold-500/20">
+        <div class="w-11 h-11 rounded-xl bg-emerald-500/15 border border-emerald-500/40 flex items-center justify-center text-emerald-400 shrink-0">
+          <i class="fa-solid fa-user-shield text-xl"></i>
+        </div>
+        <div>
+          <h3 class="font-heading text-lg sm:text-xl font-bold text-gold-300">ลงทะเบียนนักผจญภัย (เลือกตัวตนนิสิต)</h3>
+          <p class="text-xs sm:text-sm text-gray-400">ค้นหาหรือเลือกชื่อ-รหัสนิสิตของตนเอง และระบุกลุ่มปฏิบัติการก่อนเริ่มภารกิจ</p>
+        </div>
+      </div>
+
+      <div class="space-y-5">
+        <!-- Searchable Dropdown for 53 Students -->
+        <div>
+          <label class="block font-heading text-sm font-medium text-gold-300 mb-2">
+            <i class="fa-solid fa-id-card mr-1.5 text-gold-400"></i>1. ค้นหาและเลือกชื่อนิสิต (53 รายชื่อ)
+          </label>
+
+          <!-- Search Filter Input -->
+          <div class="relative mb-2">
+            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
+            <input
+              type="text"
+              id="student-search-input"
+              oninput="filterStudentOptions()"
+              placeholder="พิมพ์รหัสนิสิต หรือ ชื่อ-นามสกุล เพื่อค้นหาเร็วขึ้น..."
+              class="w-full pl-10 pr-4 py-2.5 bg-tavern-950/90 border border-gray-700 focus:border-gold-400 rounded-xl text-sm text-white placeholder-gray-500 focus:outline-none transition"
+            />
+          </div>
+
+          <!-- Dropdown Select -->
+          <div class="relative">
+            <select
+              id="student-select"
+              onchange="handleStudentSelectChange()"
+              class="w-full px-4 py-3 bg-tavern-900 border border-gold-500/40 focus:border-gold-400 rounded-xl text-sm sm:text-base text-white focus:outline-none appearance-none cursor-pointer"
+            >
+              <option value="">-- กรุณาเลือกรหัสนิสิตและชื่อของท่าน --</option>
+            </select>
+            <i class="fa-solid fa-chevron-down absolute right-4 top-1/2 -translate-y-1/2 text-gold-400 pointer-events-none"></i>
+          </div>
+          <p id="student-match-count" class="text-xs text-gray-400 mt-1.5">แสดงทั้งหมด 53 รายชื่อ</p>
+        </div>
+
+        <!-- Party / Lab Group Selection (Group 1-5) -->
+        <div>
+          <label class="block font-heading text-sm font-medium text-gold-300 mb-2">
+            <i class="fa-solid fa-users mr-1.5 text-emerald-400"></i>2. เลือกกลุ่มปฏิบัติการ (Lab Party 1–5)
+          </label>
+          <div class="grid grid-cols-5 gap-2" id="group-buttons-container">
+            <button type="button" onclick="selectGroup('กลุ่มที่ 1')" data-group="กลุ่มที่ 1" class="group-btn py-3 px-2 rounded-xl border border-gray-700 bg-tavern-900/90 hover:border-gold-400/60 text-center transition">
+              <span class="block text-xs text-gray-400">กลุ่ม</span>
+              <span class="font-heading text-base sm:text-lg font-bold text-white">1</span>
+            </button>
+            <button type="button" onclick="selectGroup('กลุ่มที่ 2')" data-group="กลุ่มที่ 2" class="group-btn py-3 px-2 rounded-xl border border-gray-700 bg-tavern-900/90 hover:border-gold-400/60 text-center transition">
+              <span class="block text-xs text-gray-400">กลุ่ม</span>
+              <span class="font-heading text-base sm:text-lg font-bold text-white">2</span>
+            </button>
+            <button type="button" onclick="selectGroup('กลุ่มที่ 3')" data-group="กลุ่มที่ 3" class="group-btn py-3 px-2 rounded-xl border border-gray-700 bg-tavern-900/90 hover:border-gold-400/60 text-center transition">
+              <span class="block text-xs text-gray-400">กลุ่ม</span>
+              <span class="font-heading text-base sm:text-lg font-bold text-white">3</span>
+            </button>
+            <button type="button" onclick="selectGroup('กลุ่มที่ 4')" data-group="กลุ่มที่ 4" class="group-btn py-3 px-2 rounded-xl border border-gray-700 bg-tavern-900/90 hover:border-gold-400/60 text-center transition">
+              <span class="block text-xs text-gray-400">กลุ่ม</span>
+              <span class="font-heading text-base sm:text-lg font-bold text-white">4</span>
+            </button>
+            <button type="button" onclick="selectGroup('กลุ่มที่ 5')" data-group="กลุ่มที่ 5" class="group-btn py-3 px-2 rounded-xl border border-gray-700 bg-tavern-900/90 hover:border-gold-400/60 text-center transition">
+              <span class="block text-xs text-gray-400">กลุ่ม</span>
+              <span class="font-heading text-base sm:text-lg font-bold text-white">5</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Warning / Rule Box -->
+        <div class="bg-amber-500/10 border border-amber-500/30 rounded-xl p-3.5 text-xs sm:text-sm text-amber-200/90 space-y-1">
+          <p class="font-heading font-semibold text-gold-300"><i class="fa-solid fa-triangle-exclamation mr-1.5"></i>กติกาการทำภารกิจ:</p>
+          <ul class="list-disc list-inside space-y-0.5 text-gray-300 text-xs">
+            <li>เมื่อยืนยันชื่อแล้ว ระบบจะล็อกข้อมูลประจำเครื่องเพื่อใช้สรุปคำตอบส่งใน MS Teams</li>
+            <li><strong>Quest 1 &amp; Quest 2</strong> มีเวลาทำข้อละ <strong>30 วินาที</strong> ทันทีที่ใส่รหัสปลดล็อก</li>
+            <li><strong>Quest 3</strong> (ช่วงปฏิบัติการ) ตอบสั้นๆ มีเวลาทำ <strong>120 วินาที</strong> ทันทีที่ใส่รหัสปลดล็อก</li>
+            <li>ระบบจะบันทึกคำตอบของนิสิตไว้โดย <strong>ไม่แสดงเฉลย</strong> เพื่อให้แคปการ์ดสรุปผลส่งใน MS Teams</li>
+          </ul>
+        </div>
+
+        <button type="button" onclick="confirmCharacterLogin()" class="w-full gold-btn py-3.5 px-6 rounded-xl text-base flex items-center justify-center gap-2">
+          <i class="fa-solid fa-dungeon"></i>
+          <span>เข้าสู่กระดานภารกิจ (Enter Guild Board)</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 2: QUEST BOARD (3 QUESTS + CERTIFICATE VIEW)                     -->
+    <!-- ===================================================================== -->
+    <section id="view-board" class="hidden space-y-6">
+
+      <!-- Adventurer Status Bar -->
+      <div class="fantasy-card rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="flex items-center gap-3.5">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-700 border border-emerald-300/40 flex items-center justify-center text-white text-xl font-bold shadow-md shrink-0">
+            <i class="fa-solid fa-user-graduate"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span id="badge-group" class="text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 px-2.5 py-0.5 rounded-lg">
+                กลุ่มที่ -
+              </span>
+              <span id="badge-student-id" class="text-xs font-mono text-gold-300 bg-gold-500/10 border border-gold-500/30 px-2 py-0.5 rounded-lg">
+                -
+              </span>
+            </div>
+            <h3 id="display-student-name" class="font-heading text-base sm:text-lg font-bold text-white mt-1">
+              -
+            </h3>
+          </div>
+        </div>
+
+        <!-- Score & Progress Summary -->
+        <div class="flex items-center justify-between sm:justify-end gap-4 border-t sm:border-t-0 pt-3 sm:pt-0 border-gray-700/70">
+          <div class="text-left sm:text-right">
+            <span class="block text-xs text-gray-400">สถานะการบันทึก</span>
+            <span id="display-auto-score" class="font-heading text-sm sm:text-base font-bold text-gold-400">เก็บคำตอบอัตโนมัติ</span>
+          </div>
+          <div class="text-right">
+            <span class="block text-xs text-gray-400">ความคืบหน้า</span>
+            <span id="display-progress" class="font-heading text-lg font-bold text-emerald-400">0 / 3 ด่าน</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 QUEST CARDS -->
+      <div class="space-y-5" id="quests-list">
+
+        <!-- ==================== QUEST 1 ==================== -->
+        <div id="quest-1-card" class="fantasy-card rounded-2xl p-5 sm:p-6 transition-all">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-gray-700/70">
+            <div class="flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-lg bg-gold-500/20 border border-gold-500/40 text-gold-300 font-heading font-bold flex items-center justify-center text-sm">I</span>
+              <div>
+                <h4 class="font-heading font-bold text-base sm:text-lg text-gold-300">Quest I: ชั่วโมงบรรยายที่ 1</h4>
+                <p class="text-xs text-gray-400">น้ำหนัก 0.50 คะแนน • จำกัดเวลา 30 วินาที</p>
+              </div>
+            </div>
+            <span id="q1-status-badge" class="text-xs font-semibold px-3 py-1 rounded-full bg-gray-800 text-gray-300 border border-gray-600">
+              <i class="fa-solid fa-lock mr-1"></i> รอใส่รหัสปลดล็อก
+            </span>
+          </div>
+
+          <!-- Q1 Locked State -->
+          <div id="q1-locked" class="mt-4">
+            <p class="text-xs sm:text-sm text-gray-300 mb-3">
+              กรอกรหัสผ่านที่อาจารย์แจ้งในชั่วโมงบรรยายที่ 1 (ทันทีที่กดปลดล็อก นาฬิกา <strong>30 วินาที</strong> จะเริ่มนับถอยหลังทันที)
+            </p>
+            <div class="flex flex-col sm:flex-row gap-2.5 max-w-md">
+              <input
+                type="text"
+                id="q1-pass-input"
+                placeholder="ใส่รหัสปลดล็อก Quest 1..."
+                onkeydown="if(event.key==='Enter') unlockQuest(1)"
+                class="flex-1 px-4 py-2.5 bg-tavern-950 border border-gray-700 focus:border-gold-400 rounded-xl text-sm text-white uppercase tracking-wider focus:outline-none"
+              />
+              <button type="button" onclick="unlockQuest(1)" class="gold-btn px-5 py-2.5 rounded-xl text-sm flex items-center justify-center gap-2">
+                <i class="fa-solid fa-key"></i> ปลดล็อกและเริ่มจับเวลา
+              </button>
+            </div>
+          </div>
+
+          <!-- Q1 Active State (30s Timer) -->
+          <div id="q1-active" class="hidden mt-4 space-y-4">
+            <!-- Timer Bar -->
+            <div class="bg-tavern-950/90 border border-gold-500/30 rounded-xl p-3">
+              <div class="flex items-center justify-between text-xs font-heading mb-1.5">
+                <span class="text-gold-300"><i class="fa-solid fa-hourglass-half mr-1"></i>เวลาที่เหลือ</span>
+                <span id="q1-timer-text" class="text-base font-bold text-emerald-400">30.0 วินาที</span>
+              </div>
+              <div class="w-full h-2.5 bg-gray-800 rounded-full overflow-hidden">
+                <div id="q1-timer-bar" class="h-full bg-emerald-500 transition-all duration-100" style="width: 100%"></div>
+              </div>
+            </div>
+
+            <p id="q1-question-text" class="text-sm sm:text-base font-semibold text-white leading-relaxed"></p>
+            <div id="q1-options-container" class="space-y-2.5"></div>
+          </div>
+
+          <!-- Q1 Completed State -->
+          <div id="q1-completed" class="hidden mt-4 bg-tavern-950/70 border border-gray-700/80 rounded-xl p-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <p id="q1-result-summary" class="text-sm font-medium"></p>
+              <span id="q1-score-pill" class="text-xs font-heading font-bold px-3 py-1 rounded-lg"></span>
+            </div>
+            <p id="q1-chosen-text" class="text-xs text-gray-400 mt-1.5"></p>
+          </div>
+        </div>
+
+        <!-- ==================== QUEST 2 ==================== -->
+        <div id="quest-2-card" class="fantasy-card rounded-2xl p-5 sm:p-6 transition-all">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-gray-700/70">
+            <div class="flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-lg bg-gold-500/20 border border-gold-500/40 text-gold-300 font-heading font-bold flex items-center justify-center text-sm">II</span>
+              <div>
+                <h4 class="font-heading font-bold text-base sm:text-lg text-gold-300">Quest II: ชั่วโมงบรรยายที่ 2</h4>
+                <p class="text-xs text-gray-400">น้ำหนัก 0.50 คะแนน • จำกัดเวลา 30 วินาที</p>
+              </div>
+            </div>
+            <span id="q2-status-badge" class="text-xs font-semibold px-3 py-1 rounded-full bg-gray-800 text-gray-300 border border-gray-600">
+              <i class="fa-solid fa-lock mr-1"></i> รอใส่รหัสปลดล็อก
+            </span>
+          </div>
+
+          <!-- Q2 Locked State -->
+          <div id="q2-locked" class="mt-4">
+            <p class="text-xs sm:text-sm text-gray-300 mb-3">
+              กรอกรหัสผ่านที่อาจารย์แจ้งในชั่วโมงบรรยายที่ 2 (ทันทีที่กดปลดล็อก นาฬิกา <strong>30 วินาที</strong> จะเริ่มนับถอยหลังทันที)
+            </p>
+            <div class="flex flex-col sm:flex-row gap-2.5 max-w-md">
+              <input
+                type="text"
+                id="q2-pass-input"
+                placeholder="ใส่รหัสปลดล็อก Quest 2..."
+                onkeydown="if(event.key==='Enter') unlockQuest(2)"
+                class="flex-1 px-4 py-2.5 bg-tavern-950 border border-gray-700 focus:border-gold-400 rounded-xl text-sm text-white uppercase tracking-wider focus:outline-none"
+              />
+              <button type="button" onclick="unlockQuest(2)" class="gold-btn px-5 py-2.5 rounded-xl text-sm flex items-center justify-center gap-2">
+                <i class="fa-solid fa-key"></i> ปลดล็อกและเริ่มจับเวลา
+              </button>
+            </div>
+          </div>
+
+          <!-- Q2 Active State (30s Timer) -->
+          <div id="q2-active" class="hidden mt-4 space-y-4">
+            <!-- Timer Bar -->
+            <div class="bg-tavern-950/90 border border-gold-500/30 rounded-xl p-3">
+              <div class="flex items-center justify-between text-xs font-heading mb-1.5">
+                <span class="text-gold-300"><i class="fa-solid fa-hourglass-half mr-1"></i>เวลาที่เหลือ</span>
+                <span id="q2-timer-text" class="text-base font-bold text-emerald-400">30.0 วินาที</span>
+              </div>
+              <div class="w-full h-2.5 bg-gray-800 rounded-full overflow-hidden">
+                <div id="q2-timer-bar" class="h-full bg-emerald-500 transition-all duration-100" style="width: 100%"></div>
+              </div>
+            </div>
+
+            <p id="q2-question-text" class="text-sm sm:text-base font-semibold text-white leading-relaxed"></p>
+            <div id="q2-options-container" class="space-y-2.5"></div>
+          </div>
+
+          <!-- Q2 Completed State -->
+          <div id="q2-completed" class="hidden mt-4 bg-tavern-950/70 border border-gray-700/80 rounded-xl p-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <p id="q2-result-summary" class="text-sm font-medium"></p>
+              <span id="q2-score-pill" class="text-xs font-heading font-bold px-3 py-1 rounded-lg"></span>
+            </div>
+            <p id="q2-chosen-text" class="text-xs text-gray-400 mt-1.5"></p>
+          </div>
+        </div>
+
+        <!-- ==================== QUEST 3 ==================== -->
+        <div id="quest-3-card" class="fantasy-card rounded-2xl p-5 sm:p-6 transition-all">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-gray-700/70">
+            <div class="flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-heading font-bold flex items-center justify-center text-sm">III</span>
+              <div>
+                <h4 class="font-heading font-bold text-base sm:text-lg text-emerald-300">Quest III: สรุปปฏิบัติการกรณีศึกษา (5 กลุ่ม)</h4>
+                <p class="text-xs text-gray-400">น้ำหนัก 1.00 คะแนน • ตอบสั้นๆ จำกัดเวลา 120 วินาที</p>
+              </div>
+            </div>
+            <span id="q3-status-badge" class="text-xs font-semibold px-3 py-1 rounded-full bg-gray-800 text-gray-300 border border-gray-600">
+              <i class="fa-solid fa-lock mr-1"></i> รอใส่รหัสปลดล็อก
+            </span>
+          </div>
+
+          <!-- Q3 Locked State -->
+          <div id="q3-locked" class="mt-4">
+            <p class="text-xs sm:text-sm text-gray-300 mb-3">
+              กรอกรหัสผ่านช่วงท้ายปฏิบัติการหลังฟังการนำเสนอครบทั้ง 5 กลุ่ม (ทันทีที่กดปลดล็อก นาฬิกา <strong>120 วินาที</strong> จะเริ่มนับถอยหลังทันที)
+            </p>
+            <div class="flex flex-col sm:flex-row gap-2.5 max-w-md">
+              <input
+                type="text"
+                id="q3-pass-input"
+                placeholder="ใส่รหัสปลดล็อก Quest 3..."
+                onkeydown="if(event.key==='Enter') unlockQuest(3)"
+                class="flex-1 px-4 py-2.5 bg-tavern-950 border border-gray-700 focus:border-emerald-400 rounded-xl text-sm text-white uppercase tracking-wider focus:outline-none"
+              />
+              <button type="button" onclick="unlockQuest(3)" class="emerald-btn px-5 py-2.5 rounded-xl text-sm flex items-center justify-center gap-2">
+                <i class="fa-solid fa-feather-pointed"></i> ปลดล็อกและเริ่มจับเวลา 120 วิ
+              </button>
+            </div>
+          </div>
+
+          <!-- Q3 Active State (120s Timed Short Answer) -->
+          <div id="q3-active" class="hidden mt-4 space-y-4">
+            <!-- Timer Bar for 120s -->
+            <div class="bg-tavern-950/90 border border-emerald-500/35 rounded-xl p-3">
+              <div class="flex items-center justify-between text-xs font-heading mb-1.5">
+                <span class="text-emerald-300"><i class="fa-solid fa-hourglass-half mr-1"></i>เวลาที่เหลือ (จำกัดเวลา 120 วินาที)</span>
+                <span id="q3-timer-text" class="text-base font-bold text-emerald-400">120.0 วินาที</span>
+              </div>
+              <div class="w-full h-2.5 bg-gray-800 rounded-full overflow-hidden">
+                <div id="q3-timer-bar" class="h-full bg-emerald-500 transition-all duration-100" style="width: 100%"></div>
+              </div>
+            </div>
+
+            <p id="q3-question-text" class="text-sm sm:text-base font-semibold text-white leading-relaxed"></p>
+
+            <div>
+              <textarea
+                id="q3-answer-textarea"
+                rows="4"
+                placeholder="พิมพ์คำตอบสรุปสั้นๆ ของท่านที่นี่ (ระบบจะบันทึกอัตโนมัติหากครบ 120 วินาที)..."
+                class="w-full p-3.5 bg-tavern-950 border border-gray-700 focus:border-emerald-400 rounded-xl text-sm sm:text-base text-white placeholder-gray-500 focus:outline-none leading-relaxed"
+              ></textarea>
+              <div class="flex justify-between items-center mt-1.5 text-xs text-gray-400">
+                <span>ระบบจะเก็บคำตอบไว้โดยไม่แสดงเฉลย เพื่อให้แคปการ์ดส่งใน MS Teams</span>
+                <span id="q3-char-count">0 ตัวอักษร</span>
+              </div>
+            </div>
+
+            <button type="button" onclick="submitQuest3(false)" class="w-full sm:w-auto emerald-btn px-6 py-3 rounded-xl text-sm sm:text-base flex items-center justify-center gap-2">
+              <i class="fa-solid fa-scroll"></i> บันทึกคำตอบและสร้างใบรับรองภารกิจ
+            </button>
+          </div>
+
+          <!-- Q3 Completed State -->
+          <div id="q3-completed" class="hidden mt-4 bg-tavern-950/70 border border-emerald-500/30 rounded-xl p-4">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span id="q3-completed-label" class="text-xs font-semibold text-emerald-400"><i class="fa-solid fa-circle-check mr-1"></i>บันทึกคำตอบเรียบร้อยแล้ว</span>
+              <span class="text-xs font-heading font-bold px-2.5 py-0.5 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">เก็บคำตอบไว้แล้ว</span>
+            </div>
+            <p id="q3-saved-answer-preview" class="text-sm text-gray-200 bg-tavern-900/90 p-3 rounded-lg border border-gray-800 whitespace-pre-line"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===================================================================== -->
+      <!-- VIEW 3: GUILD CERTIFICATE SCROLL CARD (FOR MS TEAMS SCREENSHOT)       -->
+      <!-- ===================================================================== -->
+      <div id="certificate-section" class="hidden pt-2">
+        <div class="bg-gold-500/15 border border-gold-400/50 rounded-2xl p-4 mb-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div class="flex items-center gap-3 text-center sm:text-left">
+            <i class="fa-solid fa-camera text-2xl text-gold-400 animate-bounce"></i>
+            <div>
+              <h4 class="font-heading font-bold text-gold-300 text-sm sm:text-base">ภารกิจเสร็จสมบูรณ์! กรุณาแคปหน้าจอการ์ดด้านล่างนี้</h4>
+              <p class="text-xs text-gray-300">นำภาพการ์ดบันทึกคำตอบไปส่งใน <strong>Assignment ของ Microsoft Teams</strong> เพื่อให้อาจารย์ตรวจให้คะแนน</p>
+            </div>
+          </div>
+          <button type="button" onclick="copySummaryText()" class="text-xs bg-tavern-800 hover:bg-tavern-700 text-gold-300 border border-gold-500/40 px-3.5 py-2 rounded-xl flex items-center gap-1.5 shrink-0 transition">
+            <i class="fa-solid fa-copy"></i> คัดลอกข้อความสรุป
+          </button>
+        </div>
+
+        <!-- THE PARCHMENT CERTIFICATE CARD -->
+        <div id="guild-certificate-card" class="parchment-scroll rounded-2xl p-5 sm:p-8 relative overflow-hidden">
+          <!-- Decorative Corner Icons -->
+          <div class="flex items-center justify-between border-b-2 border-amber-800/30 pb-4 mb-5">
+            <div class="flex items-center gap-3">
+              <div class="w-12 h-12 rounded-xl bg-amber-900 text-amber-100 flex items-center justify-center shadow-md shrink-0">
+                <i class="fa-solid fa-award text-2xl"></i>
+              </div>
+              <div>
+                <p class="font-fantasy text-[11px] sm:text-xs font-bold tracking-widest text-amber-800 uppercase">
+                  Guild Quest Completion Scroll • Naresuan University
+                </p>
+                <h3 class="font-heading text-base sm:text-xl font-extrabold text-parchment-900">
+                  654355 กายภาพบำบัดทางระบบประสาท 2
+                </h3>
+                <p class="text-xs font-medium text-amber-900/80">
+                  หัวข้อ: Physical therapy in peripheral nervous system disorders
+                </p>
+              </div>
+            </div>
+            <div class="hidden sm:block text-right">
+              <span class="inline-block px-3 py-1 rounded-lg bg-amber-900/10 border border-amber-800/30 font-fantasy text-xs font-bold text-amber-900">
+                RESPONSE RECORD
+              </span>
+            </div>
+          </div>
+
+          <!-- Student Identity Highlight Box -->
+          <div class="bg-white/75 border border-amber-800/30 rounded-xl p-4 mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <span class="text-xs font-semibold text-amber-800 uppercase tracking-wider">ข้อมูลผู้ปฏิบัติภารกิจ</span>
+              <p id="cert-student-full" class="font-heading text-lg sm:text-2xl font-extrabold text-parchment-900 mt-0.5">
+                -
+              </p>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="cert-group-badge" class="font-heading text-sm sm:text-base font-bold bg-emerald-800 text-white px-4 py-1.5 rounded-xl shadow-sm">
+                กลุ่มที่ -
+              </span>
+            </div>
+          </div>
+
+          <!-- Quest I & II Recorded Choices Grid (NO ANSWER KEY REVEALED) -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mb-4">
+            <!-- Cert Q1 -->
+            <div class="bg-white/70 border border-amber-800/25 rounded-xl p-3.5">
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="font-heading text-xs font-bold text-amber-900 uppercase">Quest I (บรรยาย ชม.1 • 30 วิ)</span>
+                <span id="cert-q1-status" class="font-heading text-[11px] font-bold px-2.5 py-0.5 rounded-md bg-amber-900 text-amber-50">บันทึกแล้ว</span>
+              </div>
+              <p id="cert-q1-detail" class="text-xs sm:text-sm text-parchment-900 font-semibold leading-snug">-</p>
+            </div>
+
+            <!-- Cert Q2 -->
+            <div class="bg-white/70 border border-amber-800/25 rounded-xl p-3.5">
+              <div class="flex items-center justify-between mb-1.5">
+                <span class="font-heading text-xs font-bold text-amber-900 uppercase">Quest II (บรรยาย ชม.2 • 30 วิ)</span>
+                <span id="cert-q2-status" class="font-heading text-[11px] font-bold px-2.5 py-0.5 rounded-md bg-amber-900 text-amber-50">บันทึกแล้ว</span>
+              </div>
+              <p id="cert-q2-detail" class="text-xs sm:text-sm text-parchment-900 font-semibold leading-snug">-</p>
+            </div>
+          </div>
+
+          <!-- Quest III Written Answer Box -->
+          <div class="bg-white/80 border border-amber-800/30 rounded-xl p-4 mb-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <span class="font-heading text-xs sm:text-sm font-bold text-emerald-900">
+                <i class="fa-solid fa-feather-pointed mr-1"></i>Quest III: คำตอบช่วงปฏิบัติการ (120 วินาที)
+              </span>
+              <span id="cert-q3-time-badge" class="text-[11px] font-semibold text-emerald-800 bg-emerald-100 border border-emerald-300 px-2 py-0.5 rounded-md">
+                บันทึกคำตอบเรียบร้อย
+              </span>
+            </div>
+            <p id="cert-q3-answer" class="text-sm text-parchment-900 leading-relaxed whitespace-pre-line font-medium bg-amber-50/80 p-3 rounded-lg border border-amber-800/15">
+              -
+            </p>
+          </div>
+
+          <!-- Footer Verification Seal & Timestamp -->
+          <div class="pt-3 border-t-2 border-dashed border-amber-800/30 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-amber-900">
+            <div class="flex items-center gap-2">
+              <i class="fa-solid fa-clock text-amber-800"></i>
+              <span>บันทึกสำเร็จเมื่อ: <strong id="cert-timestamp">-</strong></span>
+            </div>
+            <div class="flex items-center gap-2">
+              <i class="fa-solid fa-certificate text-emerald-800"></i>
+              <span>Verification Seal: <strong id="cert-seal" class="font-mono tracking-wider bg-amber-900/10 px-2 py-0.5 rounded">-</strong></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: GM AUTHENTICATION MODAL                                      -->
+  <!-- ===================================================================== -->
+  <div id="gm-auth-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-40 hidden items-center justify-center p-4">
+    <div class="fantasy-card rounded-2xl max-w-sm w-full p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-heading text-lg font-bold text-gold-300 flex items-center gap-2">
+          <i class="fa-solid fa-hat-wizard text-gold-400"></i> เข้าสู่โหมดผู้สอน (GM)
+        </h3>
+        <button onclick="closeModal('gm-auth-modal')" class="text-gray-400 hover:text-white">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+      <p class="text-xs text-gray-300">กรอกรหัสผ่านผู้สอนเพื่อดูผลคะแนนที่ระบบคำนวณไว้ ตั้งค่ารหัสปลดล็อกด่าน แก้ไขคำถาม หรือรีเซ็ตข้อมูล (ค่าเริ่มต้น: <code class="text-gold-300">654355</code>)</p>
+      <input
+        type="password"
+        id="gm-password-input"
+        placeholder="รหัสผ่านผู้สอน..."
+        onkeydown="if(event.key==='Enter') verifyGmPassword()"
+        class="w-full px-4 py-2.5 bg-tavern-950 border border-gray-700 focus:border-gold-400 rounded-xl text-sm text-white focus:outline-none"
+      />
+      <div class="flex justify-end gap-2">
+        <button onclick="closeModal('gm-auth-modal')" class="px-4 py-2 rounded-xl text-xs bg-gray-800 text-gray-300 hover:bg-gray-700">ยกเลิก</button>
+        <button onclick="verifyGmPassword()" class="gold-btn px-5 py-2 rounded-xl text-xs">เข้าสู่ระบบ GM</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: GM CONTROL PANEL                                             -->
+  <!-- ===================================================================== -->
+  <div id="gm-panel-modal" class="fixed inset-0 bg-black/85 backdrop-blur-sm z-40 hidden items-center justify-center p-4 overflow-y-auto">
+    <div class="fantasy-card rounded-2xl max-w-2xl w-full p-5 sm:p-6 my-8 space-y-5 max-h-[90vh] overflow-y-auto custom-scrollbar">
+      <div class="flex items-center justify-between border-b border-gold-500/25 pb-3">
+        <div>
+          <h3 class="font-heading text-lg font-bold text-gold-300 flex items-center gap-2">
+            <i class="fa-solid fa-scroll text-gold-400"></i> Game Master Control Panel (สำหรับผู้สอน)
+          </h3>
+          <p class="text-xs text-gray-400">ตรวจสอบคะแนนลับ ปรับแต่งรหัสปลดล็อก โจทย์คำถาม หรือดาวน์โหลดไฟล์ HTML พร้อมใช้งาน</p>
+        </div>
+        <button onclick="closeModal('gm-panel-modal')" class="text-gray-400 hover:text-white p-1">
+          <i class="fa-solid fa-xmark text-xl"></i>
+        </button>
+      </div>
+
+      <!-- Secret Score Inspection Box (Only visible to GM) -->
+      <div class="bg-emerald-950/40 border border-emerald-500/30 rounded-xl p-4 space-y-2">
+        <h4 class="font-heading text-sm font-bold text-emerald-300">
+          <i class="fa-solid fa-eye-slash mr-1.5"></i>บันทึกคำตอบและคะแนนที่ซ่อนจากนิสิต (บนเครื่องนี้)
+        </h4>
+        <div id="gm-secret-score-summary" class="text-xs text-gray-200 space-y-1">
+          ยังไม่มีข้อมูลการทำแบบทดสอบบนเครื่องนี้
+        </div>
+      </div>
+
+      <!-- Passcode Settings -->
+      <div class="bg-tavern-950/80 border border-gray-800 rounded-xl p-4 space-y-3">
+        <h4 class="font-heading text-sm font-bold text-gold-300">1. รหัสผ่านปลดล็อกแต่ละด่าน (Passcodes)</h4>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs text-gray-400 mb-1">รหัส Quest 1 (30 วิ)</label>
+            <input type="text" id="gm-pass-1" class="w-full px-3 py-2 bg-tavern-900 border border-gray-700 rounded-lg text-sm text-white uppercase font-mono" />
+          </div>
+          <div>
+            <label class="block text-xs text-gray-400 mb-1">รหัส Quest 2 (30 วิ)</label>
+            <input type="text" id="gm-pass-2" class="w-full px-3 py-2 bg-tavern-900 border border-gray-700 rounded-lg text-sm text-white uppercase font-mono" />
+          </div>
+          <div>
+            <label class="block text-xs text-gray-400 mb-1">รหัส Quest 3 (120 วิ)</label>
+            <input type="text" id="gm-pass-3" class="w-full px-3 py-2 bg-tavern-900 border border-gray-700 rounded-lg text-sm text-white uppercase font-mono" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Question Editors -->
+      <div class="bg-tavern-950/80 border border-gray-800 rounded-xl p-4 space-y-4">
+        <h4 class="font-heading text-sm font-bold text-gold-300">2. แก้ไขโจทย์คำถามและเฉลย</h4>
+
+        <!-- Edit Q1 -->
+        <div class="space-y-2 border-b border-gray-800 pb-3">
+          <label class="block text-xs font-semibold text-amber-300">โจทย์ Quest 1 (0.50 คะแนน • 30 วินาที):</label>
+          <textarea id="gm-q1-text" rows="2" class="w-full p-2.5 bg-tavern-900 border border-gray-700 rounded-lg text-xs text-white"></textarea>
+          <div class="grid grid-cols-1 gap-2">
+            <input type="text" id="gm-q1-opt0" class="px-2.5 py-1.5 bg-tavern-900 border border-gray-700 rounded-lg text-xs text-white" placeholder="ตัวเลือก ก." />
+            <input type="text" id="gm-q1-opt1" class="px-2.5 py-1.5 bg-tavern-900 border border-gray-700 rounded-lg text-xs text-white" placeholder="ตัวเลือก ข." />
+            <input type="text" id="gm-q1-opt2" class="px-2.5 py-1.5 bg-tavern-900 border border-gray-700 rounded-lg text-xs text-white" placeholder="ตัวเลือก ค." />
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-xs text-gray-400">ข้อที่ถูกต้อง (เก็บไว้คิดคะแนนลับ):</span>
+            <select id="gm-q1-correct" class="px-2.5 py-1 bg-tavern-900 border border-gray-700 rounded-lg text-xs text-emerald-400">
+              <option value="0">ตัวเลือก ก.</option>
+              <option value="1">ตัวเลือก ข.</option>
+              <option value="2">ตัวเลือก ค.</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Edit Q2 -->
+        <div class="space-y-2 border-b border-gray-800 pb-3">
+          <label class="block text-xs font-semibold text-amber-300">โจทย์ Quest 2 (0.50 คะแนน • 30 วินาที):</label>
+          <textarea id="gm-q2-text" rows="2" class="w-full p-2.5 bg-tavern-900 border border-gray-700 rounded-lg text-xs text-white"></textarea>
+          <div class="grid grid-cols-1 gap-2">
+            <input type="text" id="gm-q2-opt0" class="px-2.5 py-1.5 bg-tavern-900 border border-gray-700 rounded-lg text-xs text-white" placeholder="ตัวเลือก ก." />
+            <input type="text" id="gm-q2-opt1" class="px-2.5 py-1.5 bg-tavern-900 border border-gray-700 rounded-lg text-xs text-white" placeholder="ตัวเลือก ข." />
+            <input type="text" id="gm-q2-opt2" class="px-2.5 py-1.5 bg-tavern-900 border border-gray-700 rounded-lg text-xs text-white" placeholder="ตัวเลือก ค." />
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-xs text-gray-400">ข้อที่ถูกต้อง (เก็บไว้คิดคะแนนลับ):</span>
+            <select id="gm-q2-correct" class="px-2.5 py-1 bg-tavern-900 border border-gray-700 rounded-lg text-xs text-emerald-400">
+              <option value="0">ตัวเลือก ก.</option>
+              <option value="1">ตัวเลือก ข.</option>
+              <option value="2">ตัวเลือก ค.</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Edit Q3 -->
+        <div class="space-y-2">
+          <label class="block text-xs font-semibold text-emerald-300">โจทย์ Quest 3 ช่วงปฏิบัติการ (ตอบสั้นๆ 1.00 คะแนน • 120 วินาที):</label>
+          <textarea id="gm-q3-text" rows="3" class="w-full p-2.5 bg-tavern-900 border border-gray-700 rounded-lg text-xs text-white"></textarea>
+        </div>
+      </div>
+
+      <!-- Actions & Reset -->
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+        <button type="button" onclick="resetStudentProgressOnDevice()" class="text-xs bg-red-950/80 hover:bg-red-900 text-red-200 border border-red-700/60 px-3.5 py-2.5 rounded-xl flex items-center gap-1.5 transition">
+          <i class="fa-solid fa-rotate-left"></i> ล้างข้อมูลการเล่นบนเครื่องนี้ (สำหรับทดสอบใหม่)
+        </button>
+
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="downloadConfiguredHtml()" class="text-xs bg-tavern-800 hover:bg-tavern-700 text-emerald-300 border border-emerald-500/40 px-3.5 py-2.5 rounded-xl flex items-center gap-1.5 transition">
+            <i class="fa-solid fa-download"></i> ดาวน์โหลดไฟล์ HTML
+          </button>
+          <button type="button" onclick="saveGmSettings()" class="gold-btn px-5 py-2.5 rounded-xl text-xs flex items-center gap-1.5">
+            <i class="fa-solid fa-floppy-disk"></i> บันทึกการตั้งค่า
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT APPLICATION LOGIC                                          -->
+  <!-- ===================================================================== -->
+  <script>
+    // -------------------------------------------------------------------------
+    // 1. COMPLETE ROSTER OF 53 STUDENTS (EXACT MATCH)
+    // -------------------------------------------------------------------------
+    const STUDENTS_ROSTER = [
+      { no: 1, id: "66316259", name: "นางสาวนิราวรรณ คำวงษา" },
+      { no: 2, id: "66521387", name: "นางสาวนิรมล ค้อมทอง" },
+      { no: 3, id: "66660024", name: "นางสาวกรกมล โพธิ์ฤทธิ์" },
+      { no: 4, id: "66661007", name: "นางสาวธัญญารัตน์ บัญดิษฐ์" },
+      { no: 5, id: "66661038", name: "นางสาวนภาพร กลัดแก้ว" },
+      { no: 6, id: "66661212", name: "นางสาวปภาวี พรมผัด" },
+      { no: 7, id: "66661465", name: "นางสาวพิชญาพรรณ บุญชัยพร" },
+      { no: 8, id: "66662059", name: "นางสาววีรินท์ วันตัน" },
+      { no: 9, id: "67660085", name: "นายกรรณกร คำปัน" },
+      { no: 10, id: "67660146", name: "นายกฤษณพงศ์ ศรีอ่อนรอด" },
+      { no: 11, id: "67660177", name: "นางสาวกัญญาณัฐ วิลัยรัตน์" },
+      { no: 12, id: "67660214", name: "นางสาวกัลยา ทักทิน" },
+      { no: 13, id: "67660467", name: "นางสาวชนิกานต์ เส้นคราม" },
+      { no: 14, id: "67660511", name: "นางสาวชัญญานุช ทับเนินทอง" },
+      { no: 15, id: "67660573", name: "นางสาวซัลวา สะอิ" },
+      { no: 16, id: "67660689", name: "นางสาวณัฏฐธิดา ศัพทเสวี" },
+      { no: 17, id: "67660719", name: "นางสาวณัฐธยาน์ แก้วแปงเขียว" },
+      { no: 18, id: "67660740", name: "นายณัฐภัทร จังอินทร์" },
+      { no: 19, id: "67660764", name: "นางสาวณัฐวรา พรหมสกุลปัญญา" },
+      { no: 20, id: "67660788", name: "นายณัฐวุติ ยามสุข" },
+      { no: 21, id: "67660825", name: "นางสาวณิชาธร จันหีบ" },
+      { no: 22, id: "67660894", name: "นายธนกฤต คุณยศยิ่ง" },
+      { no: 23, id: "67660986", name: "นางสาวธัญญาพร สระทองเมือง" },
+      { no: 24, id: "67660993", name: "นางสาวธัญมัย ขุนวิทยา" },
+      { no: 25, id: "67661020", name: "นางสาวธิดารัตน์ เมืองใจ" },
+      { no: 26, id: "67661051", name: "นายธีรภัทร ทวียนต์เนรมิตร" },
+      { no: 27, id: "67661105", name: "นางสาวนพรัตน์ เทพมณี" },
+      { no: 28, id: "67661112", name: "นางสาวนพรัตน์ ใจดี" },
+      { no: 29, id: "67661167", name: "นายนันทโชค เตชรังศรี" },
+      { no: 30, id: "67661174", name: "นางสาวนันท์นภัส หอมคง" },
+      { no: 31, id: "67661235", name: "นายนิติพัฒน์ อุดมผุย" },
+      { no: 32, id: "67661327", name: "นางสาวปทิตตา ลิ้มปัญญาเลิศ" },
+      { no: 33, id: "67661600", name: "นางสาวพลอยชนก นงค์เยาว์" },
+      { no: 34, id: "67661785", name: "นางสาวภคพร เครือแดง" },
+      { no: 35, id: "67661815", name: "นายภัคพล อินหลวง" },
+      { no: 36, id: "67661952", name: "นายมนัญชัย กลัดแก้ว" },
+      { no: 37, id: "67662041", name: "นายพิชชญามญช์ โพธิ์สมบัติ" },
+      { no: 38, id: "67662317", name: "นายวุฒิชัย เวชไพรัตน์" },
+      { no: 39, id: "67662331", name: "นางสาวศุทธินี ยุทธเลิศ" },
+      { no: 40, id: "67662393", name: "นางสาวศุภิสรา แจ้งแย้ม" },
+      { no: 41, id: "67662447", name: "นายสิรวิชญ์ จันจรูญ" },
+      { no: 42, id: "67662492", name: "นางสาวสุจิวรรณ สุขทั่วญาติ" },
+      { no: 43, id: "67662508", name: "นางสาวสุชญา รุ้งวิจิตร" },
+      { no: 44, id: "67662515", name: "นางสาวสุณิสา พยัคมาก" },
+      { no: 45, id: "67662560", name: "นางสาวสุธิตา คำหอม" },
+      { no: 46, id: "67662584", name: "นายสุวิจักขณ์ สิงห์คง" },
+      { no: 47, id: "67662591", name: "นายเสฏฐวุฒิ ขำญาติ" },
+      { no: 48, id: "67662676", name: "นางสาวอภัสรา ไชยายงค์" },
+      { no: 49, id: "67662690", name: "นางสาวอมรรัตน์ โสฬา" },
+      { no: 50, id: "67662706", name: "นางสาวอรณัส ปิ่นทศิริ" },
+      { no: 51, id: "67662744", name: "นางสาวอริสรา ตรีสันต์" },
+      { no: 52, id: "67662782", name: "นางสาวเอื้ออังกูร แสงอรุณ" },
+      { no: 53, id: "67662799", name: "นายเชิดพงษ์ สมจิตรานุกิจ" }
+    ];
+
+    const THAI_LETTERS = ["ก", "ข", "ค", "ง"];
+
+    // -------------------------------------------------------------------------
+    // 2. DEFAULT GAME CONFIGURATION (EXACT QUESTIONS & TIMERS)
+    // -------------------------------------------------------------------------
+    const DEFAULT_CONFIG = {
+      gmPassword: "654355",
+      passcodes: {
+        q1: "PNS1",
+        q2: "PNS2",
+        q3: "LAB3"
+      },
+      q1: {
+        question: "หัวข้อ PNS ย่อมาจากคำว่าอะไร",
+        options: [
+          "Primary Nervous System",
+          "Peripheral Nervous System",
+          "Parasensory Neural System"
+        ],
+        correctIndex: 1 // ข. Peripheral Nervous System
+      },
+      q2: {
+        question: "ข้อใดกล่าวถึงลักษณะเด่นของ Facioscapulohumeral muscular dystrophy ได้ถูกต้อง",
+        options: [
+          "X-linked recessive, น่องโต (enlarged calves), เดินเขย่งปลายเท้า",
+          "Autosomal dominant, chromosome 4, อ่อนแรงที่ใบหน้า คอ ไหล่ และ winged scapulae",
+          "พบตั้งแต่แรกเกิดหรือทารก และมีภาวะ myotonia"
+        ],
+        correctIndex: 1 // ข. Autosomal dominant, chromosome 4...
+      },
+      q3: {
+        question: "เพราะเหตุใดผู้ป่วย Myasthenia gravis จึงมีผลตรวจ Babinski's sign และ Sensation ปกติ (ตอบสั้นๆ)"
+      }
+    };
+
+    const STORAGE_KEY_STATE = "nu_pt_654355_guild_state_v2";
+    const STORAGE_KEY_CONFIG = "nu_pt_654355_guild_config_v2";
+    const Q12_TIMER_MS = 30000;  // 30 seconds for Quest 1 & 2
+    const Q3_TIMER_MS = 120000;  // 120 seconds for Quest 3
+
+    let gameConfig = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+    let appState = {
+      loggedIn: false,
+      studentId: "",
+      studentName: "",
+      studentNo: "",
+      group: "",
+      q1: { status: "locked", startTime: null, selectedIndex: null, score: 0, timeTaken: null },
+      q2: { status: "locked", startTime: null, selectedIndex: null, score: 0, timeTaken: null },
+      q3: { status: "locked", startTime: null, answerText: "", timeTaken: null, isTimeout: false, completedAt: null, verificationSeal: "" }
+    };
+
+    let selectedGroupTemp = "";
+    let activeTimers = { 1: null, 2: null, 3: null };
+
+    // -------------------------------------------------------------------------
+    // 3. INITIALIZATION & STORAGE SYNC
+    // -------------------------------------------------------------------------
+    window.addEventListener("DOMContentLoaded", () => {
+      loadConfig();
+      populateStudentDropdown(STUDENTS_ROSTER);
+      loadSavedState();
+
+      const q3Area = document.getElementById("q3-answer-textarea");
+      if (q3Area) {
+        q3Area.addEventListener("input", () => {
+          document.getElementById("q3-char-count").textContent = `${q3Area.value.length} ตัวอักษร`;
+        });
+      }
+    });
+
+    function loadConfig() {
+      try {
+        const savedCfg = localStorage.getItem(STORAGE_KEY_CONFIG);
+        if (savedCfg) {
+          const parsed = JSON.parse(savedCfg);
+          gameConfig = { ...DEFAULT_CONFIG, ...parsed };
+        }
+      } catch (e) {
+        console.warn("Could not load custom config:", e);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY_STATE, JSON.stringify(appState));
+      } catch (e) {
+        console.warn("Could not save state:", e);
+      }
+    }
+
+    function loadSavedState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_STATE);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.loggedIn && parsed.studentId) {
+          appState = parsed;
+          renderQuestBoard();
+        }
+      } catch (e) {
+        console.warn("State parse error:", e);
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 4. TOAST NOTIFICATION HELPER (NO alert())
+    // -------------------------------------------------------------------------
+    let toastTimeout = null;
+    function showToast(message, type = "info") {
+      const box = document.getElementById("toast-box");
+      const icon = document.getElementById("toast-icon");
+      const msg = document.getElementById("toast-message");
+
+      box.className = "fixed top-4 left-1/2 -translate-x-1/2 z-50 max-w-md w-[92%] rounded-xl px-4 py-3 shadow-2xl border transition-all duration-300 flex items-center gap-3";
+
+      if (type === "error") {
+        box.classList.add("bg-red-950/95", "border-red-500", "text-red-100");
+        icon.className = "fa-solid fa-circle-exclamation text-red-400 text-lg";
+      } else if (type === "success") {
+        box.classList.add("bg-emerald-950/95", "border-emerald-500", "text-emerald-100");
+        icon.className = "fa-solid fa-circle-check text-emerald-400 text-lg";
+      } else {
+        box.classList.add("bg-tavern-900/95", "border-gold-400", "text-gold-100");
+        icon.className = "fa-solid fa-scroll text-gold-400 text-lg";
+      }
+
+      msg.textContent = message;
+      box.classList.remove("hidden");
+
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        box.classList.add("hidden");
+      }, 3600);
+    }
+
+    // -------------------------------------------------------------------------
+    // 5. STUDENT DROPDOWN & PARTY SELECTION LOGIC
+    // -------------------------------------------------------------------------
+    function populateStudentDropdown(list) {
+      const select = document.getElementById("student-select");
+      const currentVal = select.value;
+      select.innerHTML = `<option value="">-- กรุณาเลือกรหัสนิสิตและชื่อของท่าน (${list.length} รายชื่อ) --</option>`;
+
+      list.forEach((st) => {
+        const opt = document.createElement("option");
+        opt.value = st.id;
+        opt.textContent = `${st.no}. ${st.id} ${st.name}`;
+        select.appendChild(opt);
+      });
+
+      if (currentVal && list.some((s) => s.id === currentVal)) {
+        select.value = currentVal;
+      }
+      document.getElementById("student-match-count").textContent = `พบ ${list.length} รายชื่อ จากทั้งหมด 53 รายชื่อ`;
+    }
+
+    function filterStudentOptions() {
+      const query = document.getElementById("student-search-input").value.trim().toLowerCase();
+      if (!query) {
+        populateStudentDropdown(STUDENTS_ROSTER);
+        return;
+      }
+      const filtered = STUDENTS_ROSTER.filter(
+        (st) =>
+          st.id.toLowerCase().includes(query) ||
+          st.name.toLowerCase().includes(query) ||
+          String(st.no) === query
+      );
+      populateStudentDropdown(filtered);
+      if (filtered.length === 1) {
+        document.getElementById("student-select").value = filtered[0].id;
+      }
+    }
+
+    function handleStudentSelectChange() {
+      // Optional visual feedback when student is chosen
+    }
+
+    function selectGroup(groupLabel) {
+      selectedGroupTemp = groupLabel;
+      document.querySelectorAll(".group-btn").forEach((btn) => {
+        if (btn.dataset.group === groupLabel) {
+          btn.classList.remove("border-gray-700", "bg-tavern-900/90");
+          btn.classList.add("border-emerald-400", "bg-emerald-500/20", "ring-2", "ring-emerald-400/40");
+        } else {
+          btn.classList.add("border-gray-700", "bg-tavern-900/90");
+          btn.classList.remove("border-emerald-400", "bg-emerald-500/20", "ring-2", "ring-emerald-400/40");
+        }
+      });
+    }
+
+    function confirmCharacterLogin() {
+      const selectedId = document.getElementById("student-select").value;
+      if (!selectedId) {
+        showToast("กรุณาเลือกชื่อและรหัสนิสิตของท่านจากรายการก่อนครับ", "error");
+        return;
+      }
+      if (!selectedGroupTemp) {
+        showToast("กรุณาเลือกกลุ่มปฏิบัติการ (กลุ่ม 1–5) ก่อนเข้าสู่ภารกิจครับ", "error");
+        return;
+      }
+
+      const studentObj = STUDENTS_ROSTER.find((s) => s.id === selectedId);
+      if (!studentObj) return;
+
+      appState.loggedIn = true;
+      appState.studentId = studentObj.id;
+      appState.studentName = studentObj.name;
+      appState.studentNo = studentObj.no;
+      appState.group = selectedGroupTemp;
+
+      saveState();
+      showToast(`ยินดีต้อนรับ ${studentObj.name} (${selectedGroupTemp}) เข้าสู่ Guild Quest!`, "success");
+      renderQuestBoard();
+    }
+
+    // -------------------------------------------------------------------------
+    // 6. QUEST BOARD RENDERING & ANTI-CHEAT 20s TIMER ENGINE
+    // -------------------------------------------------------------------------
+    function renderQuestBoard() {
+      document.getElementById("view-login").classList.add("hidden");
+      document.getElementById("view-board").classList.remove("hidden");
+
+      document.getElementById("badge-group").textContent = appState.group;
+      document.getElementById("badge-student-id").textContent = `รหัส ${appState.studentId}`;
+      document.getElementById("display-student-name").textContent = appState.studentName;
+
+      updateHeaderCounters();
+      renderTimedQuest(1);
+      renderTimedQuest(2);
+      renderQuest3();
+      renderCertificateIfReady();
+    }
+
+    function updateHeaderCounters() {
+      const autoScore = (appState.q1.score || 0) + (appState.q2.score || 0);
+      document.getElementById("display-auto-score").textContent = `${autoScore.toFixed(2)} / 1.00`;
+
+      let doneCount = 0;
+      if (appState.q1.status === "completed") doneCount++;
+      if (appState.q2.status === "completed") doneCount++;
+      if (appState.q3.status === "completed") doneCount++;
+      document.getElementById("display-progress").textContent = `${doneCount} / 3 ด่าน`;
+    }
+
+    function unlockQuest(qNum) {
+      const inputEl = document.getElementById(`q${qNum}-pass-input`);
+      const entered = inputEl.value.trim().toUpperCase();
+      const expected = (gameConfig.passcodes[`q${qNum}`] || "").trim().toUpperCase();
+
+      if (!entered) {
+        showToast("กรุณากรอกรหัสปลดล็อกที่อาจารย์แจ้งในชั้นเรียนครับ", "error");
+        return;
+      }
+
+      if (entered !== expected) {
+        showToast("รหัสปลดล็อกไม่ถูกต้อง กรุณาตรวจสอบกับอาจารย์ผู้สอนอีกครั้งครับ", "error");
+        inputEl.classList.add("border-red-500");
+        setTimeout(() => inputEl.classList.remove("border-red-500"), 1200);
+        return;
+      }
+
+      if (qNum === 1 || qNum === 2) {
+        const qKey = `q${qNum}`;
+        if (appState[qKey].status === "locked") {
+          appState[qKey].status = "active";
+          appState[qKey].startTime = Date.now();
+          saveState();
+          showToast(`ปลดล็อก Quest ${qNum} สำเร็จ! เริ่มจับเวลา 30 วินาที!`, "info");
+          renderTimedQuest(qNum);
+        }
+      } else if (qNum === 3) {
+        if (appState.q3.status === "locked") {
+          appState.q3.status = "active";
+          appState.q3.startTime = Date.now();
+          saveState();
+          showToast("ปลดล็อก Quest 3 สำเร็จ! เริ่มจับเวลา 120 วินาที!", "success");
+          renderQuest3();
+        }
+      }
+    }
+
+    function renderTimedQuest(qNum) {
+      const qKey = `q${qNum}`;
+      const state = appState[qKey];
+      const cfg = gameConfig[qKey];
+
+      const badge = document.getElementById(`q${qNum}-status-badge`);
+      const lockedBox = document.getElementById(`q${qNum}-locked`);
+      const activeBox = document.getElementById(`q${qNum}-active`);
+      const compBox = document.getElementById(`q${qNum}-completed`);
+
+      lockedBox.classList.add("hidden");
+      activeBox.classList.add("hidden");
+      compBox.classList.add("hidden");
+
+      if (state.status === "locked") {
+        lockedBox.classList.remove("hidden");
+        badge.className = "text-xs font-semibold px-3 py-1 rounded-full bg-gray-800 text-gray-300 border border-gray-600";
+        badge.innerHTML = `<i class="fa-solid fa-lock mr-1"></i> รอใส่รหัสปลดล็อก`;
+        return;
+      }
+
+      if (state.status === "active") {
+        // Check elapsed time immediately (anti-refresh protection)
+        const elapsed = Date.now() - state.startTime;
+        if (elapsed >= Q12_TIMER_MS) {
+          finalizeTimedQuest(qNum, null, true);
+          return;
+        }
+
+        activeBox.classList.remove("hidden");
+        badge.className = "text-xs font-semibold px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/50";
+        badge.innerHTML = `<i class="fa-solid fa-bolt mr-1"></i> กำลังจับเวลา 30 วินาที`;
+
+        // Render Question & Option Buttons (ก, ข, ค)
+        document.getElementById(`q${qNum}-question-text`).textContent = cfg.question;
+        const optsContainer = document.getElementById(`q${qNum}-options-container`);
+        optsContainer.innerHTML = "";
+
+        cfg.options.forEach((optText, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.onclick = () => finalizeTimedQuest(qNum, idx, false);
+          btn.className =
+            "w-full text-left p-3.5 rounded-xl bg-tavern-900/95 hover:bg-gold-500/15 border border-gray-700 hover:border-gold-400 transition flex items-start gap-3 group";
+          btn.innerHTML = `
+            <span class="w-7 h-7 rounded-lg bg-tavern-800 group-hover:bg-gold-400 group-hover:text-tavern-950 text-gold-300 font-heading font-bold text-xs flex items-center justify-center shrink-0 mt-0.5 transition">
+              ${THAI_LETTERS[idx]}
+            </span>
+            <span class="text-sm text-gray-100 leading-snug">${optText}</span>
+          `;
+          optsContainer.appendChild(btn);
+        });
+
+        startCountdownLoop(qNum);
+        return;
+      }
+
+      if (state.status === "completed") {
+        compBox.classList.remove("hidden");
+        const isTimeout = state.selectedIndex === null;
+
+        // NO ANSWER KEY OR RIGHT/WRONG REVEALED TO STUDENT!
+        badge.className = isTimeout
+          ? "text-xs font-semibold px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40"
+          : "text-xs font-semibold px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40";
+        badge.innerHTML = isTimeout
+          ? `<i class="fa-solid fa-hourglass-end mr-1"></i> หมดเวลา`
+          : `<i class="fa-solid fa-bookmark mr-1"></i> บันทึกคำตอบแล้ว`;
+
+        const resultSummary = document.getElementById(`q${qNum}-result-summary`);
+        const scorePill = document.getElementById(`q${qNum}-score-pill`);
+        const chosenText = document.getElementById(`q${qNum}-chosen-text`);
+
+        if (isTimeout) {
+          resultSummary.innerHTML = `<span class="text-amber-300"><i class="fa-solid fa-clock mr-1.5"></i>หมดเวลา 30 วินาที ระบบบันทึกสถานะอัตโนมัติ</span>`;
+          scorePill.className = "text-xs font-heading font-bold px-3 py-1 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/40";
+          scorePill.textContent = "หมดเวลา";
+          chosenText.textContent = "คำตอบที่บันทึก: ไม่ได้เลือกคำตอบทันภายใน 30 วินาที";
+        } else {
+          const chosenLabel = `ข้อ ${THAI_LETTERS[state.selectedIndex]}. ${cfg.options[state.selectedIndex]}`;
+          resultSummary.innerHTML = `<span class="text-emerald-400"><i class="fa-solid fa-circle-check mr-1.5"></i>บันทึกคำตอบเรียบร้อยแล้ว (ใช้เวลา ${state.timeTaken} วินาที)</span>`;
+          scorePill.className = "text-xs font-heading font-bold px-3 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40";
+          scorePill.textContent = "เก็บคำตอบแล้ว";
+          chosenText.textContent = `คำตอบที่เลือก: ${chosenLabel}`;
+        }
+      }
+    }
+
+    function startCountdownLoop(qNum) {
+      if (activeTimers[qNum]) clearInterval(activeTimers[qNum]);
+
+      const qKey = `q${qNum}`;
+      const timerText = document.getElementById(`q${qNum}-timer-text`);
+      const timerBar = document.getElementById(`q${qNum}-timer-bar`);
+      const card = document.getElementById(`quest-${qNum}-card`);
+
+      activeTimers[qNum] = setInterval(() => {
+        if (appState[qKey].status !== "active") {
+          clearInterval(activeTimers[qNum]);
+          card.classList.remove("danger-pulse");
+          return;
+        }
+
+        const elapsed = Date.now() - appState[qKey].startTime;
+        const remainingMs = Math.max(0, Q12_TIMER_MS - elapsed);
+        const remainingSec = (remainingMs / 1000).toFixed(1);
+        const pct = (remainingMs / Q12_TIMER_MS) * 100;
+
+        timerText.textContent = `${remainingSec} วินาที`;
+        timerBar.style.width = `${pct}%`;
+
+        if (remainingMs <= 8000) {
+          timerText.className = "text-base font-bold text-red-400";
+          timerBar.className = "h-full bg-red-500 transition-all duration-100";
+          card.classList.add("danger-pulse");
+        } else if (remainingMs <= 15000) {
+          timerText.className = "text-base font-bold text-amber-400";
+          timerBar.className = "h-full bg-amber-400 transition-all duration-100";
+        } else {
+          timerText.className = "text-base font-bold text-emerald-400";
+          timerBar.className = "h-full bg-emerald-500 transition-all duration-100";
+        }
+
+        if (remainingMs <= 0) {
+          clearInterval(activeTimers[qNum]);
+          card.classList.remove("danger-pulse");
+          finalizeTimedQuest(qNum, null, true);
+        }
+      }, 100);
+    }
+
+    function finalizeTimedQuest(qNum, selectedIdx, isTimeout) {
+      if (activeTimers[qNum]) {
+        clearInterval(activeTimers[qNum]);
+        activeTimers[qNum] = null;
+      }
+      document.getElementById(`quest-${qNum}-card`).classList.remove("danger-pulse");
+
+      const qKey = `q${qNum}`;
+      if (appState[qKey].status === "completed") return;
+
+      const elapsedSec = Math.min(30, Math.max(0.1, (Date.now() - appState[qKey].startTime) / 1000)).toFixed(1);
+      const isCorrect = !isTimeout && selectedIdx === gameConfig[qKey].correctIndex;
+
+      appState[qKey].status = "completed";
+      appState[qKey].selectedIndex = isTimeout ? null : selectedIdx;
+      // Score is calculated silently and stored internally (hidden from student UI)
+      appState[qKey].score = isCorrect ? 0.5 : 0.0;
+      appState[qKey].timeTaken = isTimeout ? "30.0" : elapsedSec;
+
+      saveState();
+
+      if (isTimeout) {
+        showToast(`หมดเวลา 30 วินาทีสำหรับ Quest ${qNum} ระบบบันทึกข้อมูลแล้ว`, "info");
+      } else {
+        showToast(`บันทึกคำตอบ Quest ${qNum} เรียบร้อยแล้ว!`, "success");
+      }
+
+      updateHeaderCounters();
+      renderTimedQuest(qNum);
+      renderCertificateIfReady();
+    }
+
+    // -------------------------------------------------------------------------
+    // 7. QUEST 3 (120-SECOND TIMED SHORT ANSWER) & CERTIFICATE GENERATION
+    // -------------------------------------------------------------------------
+    function renderQuest3() {
+      const state = appState.q3;
+      const badge = document.getElementById("q3-status-badge");
+      const lockedBox = document.getElementById("q3-locked");
+      const activeBox = document.getElementById("q3-active");
+      const compBox = document.getElementById("q3-completed");
+
+      lockedBox.classList.add("hidden");
+      activeBox.classList.add("hidden");
+      compBox.classList.add("hidden");
+
+      if (state.status === "locked") {
+        lockedBox.classList.remove("hidden");
+        badge.className = "text-xs font-semibold px-3 py-1 rounded-full bg-gray-800 text-gray-300 border border-gray-600";
+        badge.innerHTML = `<i class="fa-solid fa-lock mr-1"></i> รอใส่รหัสปลดล็อก`;
+        return;
+      }
+
+      if (state.status === "active") {
+        // Check elapsed time immediately (anti-refresh protection)
+        const elapsed = Date.now() - state.startTime;
+        if (elapsed >= Q3_TIMER_MS) {
+          submitQuest3(true);
+          return;
+        }
+
+        activeBox.classList.remove("hidden");
+        badge.className = "text-xs font-semibold px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/50";
+        badge.innerHTML = `<i class="fa-solid fa-hourglass-half mr-1"></i> กำลังจับเวลา 120 วินาที`;
+        document.getElementById("q3-question-text").textContent = gameConfig.q3.question;
+
+        startQuest3CountdownLoop();
+        return;
+      }
+
+      if (state.status === "completed") {
+        compBox.classList.remove("hidden");
+        badge.className = "text-xs font-semibold px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40";
+        badge.innerHTML = `<i class="fa-solid fa-check mr-1"></i> บันทึกสำเร็จ`;
+        document.getElementById("q3-completed-label").innerHTML = state.isTimeout
+          ? `<i class="fa-solid fa-clock mr-1"></i>ครบกำหนดเวลา 120 วินาที ระบบบันทึกคำตอบให้อัตโนมัติแล้ว`
+          : `<i class="fa-solid fa-circle-check mr-1"></i>บันทึกคำตอบเรียบร้อยแล้ว (ใช้เวลา ${state.timeTaken} วินาที)`;
+        document.getElementById("q3-saved-answer-preview").textContent = state.answerText;
+      }
+    }
+
+    function startQuest3CountdownLoop() {
+      if (activeTimers[3]) clearInterval(activeTimers[3]);
+
+      const timerText = document.getElementById("q3-timer-text");
+      const timerBar = document.getElementById("q3-timer-bar");
+      const card = document.getElementById("quest-3-card");
+
+      activeTimers[3] = setInterval(() => {
+        if (appState.q3.status !== "active") {
+          clearInterval(activeTimers[3]);
+          card.classList.remove("danger-pulse");
+          return;
+        }
+
+        const elapsed = Date.now() - appState.q3.startTime;
+        const remainingMs = Math.max(0, Q3_TIMER_MS - elapsed);
+        const remainingSec = (remainingMs / 1000).toFixed(1);
+        const pct = (remainingMs / Q3_TIMER_MS) * 100;
+
+        timerText.textContent = `${remainingSec} วินาที`;
+        timerBar.style.width = `${pct}%`;
+
+        if (remainingMs <= 20000) {
+          timerText.className = "text-base font-bold text-red-400";
+          timerBar.className = "h-full bg-red-500 transition-all duration-100";
+          card.classList.add("danger-pulse");
+        } else if (remainingMs <= 45000) {
+          timerText.className = "text-base font-bold text-amber-400";
+          timerBar.className = "h-full bg-amber-400 transition-all duration-100";
+        } else {
+          timerText.className = "text-base font-bold text-emerald-400";
+          timerBar.className = "h-full bg-emerald-500 transition-all duration-100";
+        }
+
+        if (remainingMs <= 0) {
+          clearInterval(activeTimers[3]);
+          card.classList.remove("danger-pulse");
+          submitQuest3(true);
+        }
+      }, 100);
+    }
+
+    function submitQuest3(isAutoTimeout = false) {
+      if (appState.q3.status === "completed") return;
+
+      const rawText = document.getElementById("q3-answer-textarea").value.trim();
+
+      if (!isAutoTimeout && rawText.length < 5) {
+        showToast("กรุณาพิมพ์คำตอบสั้นๆ ของท่านก่อนกดบันทึกครับ", "error");
+        return;
+      }
+
+      if (activeTimers[3]) {
+        clearInterval(activeTimers[3]);
+        activeTimers[3] = null;
+      }
+      document.getElementById("quest-3-card").classList.remove("danger-pulse");
+
+      const finalAnswer = rawText.length > 0 ? rawText : "(หมดเวลา 120 วินาที — ไม่ได้พิมพ์คำตอบ)";
+      const elapsedSec = Math.min(120, Math.max(0.1, (Date.now() - appState.q3.startTime) / 1000)).toFixed(1);
+
+      const now = new Date();
+      const formattedTime = now.toLocaleString("th-TH", {
+        year: "numeric",
+        month: "short",
+        day: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit"
+      });
+
+      // Generate deterministic verification seal based on student ID + timestamp + scores
+      const rawSig = `${appState.studentId}-${appState.group}-${appState.q1.score}-${appState.q2.score}-${now.getTime().toString(36).toUpperCase()}`;
+      const sealCode = `NU654-${appState.studentId.slice(-4)}-${now.getMinutes().toString().padStart(2, "0")}${now.getSeconds().toString().padStart(2, "0")}-${Math.abs(hashCode(rawSig)).toString(16).toUpperCase().slice(0, 4)}`;
+
+      appState.q3.status = "completed";
+      appState.q3.answerText = finalAnswer;
+      appState.q3.timeTaken = isAutoTimeout ? "120.0" : elapsedSec;
+      appState.q3.isTimeout = isAutoTimeout;
+      appState.q3.completedAt = formattedTime;
+      appState.q3.verificationSeal = sealCode;
+
+      saveState();
+
+      if (isAutoTimeout) {
+        showToast("ครบกำหนดเวลา 120 วินาที ระบบบันทึกคำตอบและสร้างใบรับรองแล้ว!", "info");
+      } else {
+        showToast("บันทึก Quest 3 สำเร็จ! กรุณาแคปหน้าจอการ์ดด้านล่างส่งใน MS Teams", "success");
+      }
+
+      updateHeaderCounters();
+      renderQuest3();
+      renderCertificateIfReady();
+
+      setTimeout(() => {
+        const certEl = document.getElementById("certificate-section");
+        if (certEl) certEl.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 250);
+    }
+
+    function hashCode(str) {
+      let hash = 0;
+      for (let i = 0; i < str.length; i++) {
+        hash = (hash << 5) - hash + str.charCodeAt(i);
+        hash |= 0;
+      }
+      return hash;
+    }
+
+    function renderCertificateIfReady() {
+      // Show certificate as soon as Quest 3 is completed
+      if (appState.q3.status !== "completed") return;
+
+      const certSection = document.getElementById("certificate-section");
+      certSection.classList.remove("hidden");
+
+      document.getElementById("cert-student-full").textContent = `${appState.studentId} ${appState.studentName}`;
+      document.getElementById("cert-group-badge").textContent = appState.group;
+
+      // Q1 info (NO ANSWER KEY OR RIGHT/WRONG SHOWN)
+      if (appState.q1.status === "locked") {
+        document.getElementById("cert-q1-status").textContent = "ไม่ได้ทำ";
+        document.getElementById("cert-q1-detail").textContent = "ยังไม่ได้ปลดล็อกทำข้อสอบ";
+      } else if (appState.q1.selectedIndex === null) {
+        document.getElementById("cert-q1-status").textContent = "หมดเวลา";
+        document.getElementById("cert-q1-detail").textContent = "หมดเวลา 30 วินาที (ไม่ได้เลือกคำตอบ)";
+      } else {
+        document.getElementById("cert-q1-status").textContent = `${appState.q1.timeTaken} วิ`;
+        document.getElementById("cert-q1-detail").textContent = `เลือกข้อ ${THAI_LETTERS[appState.q1.selectedIndex]}. ${gameConfig.q1.options[appState.q1.selectedIndex]}`;
+      }
+
+      // Q2 info (NO ANSWER KEY OR RIGHT/WRONG SHOWN)
+      if (appState.q2.status === "locked") {
+        document.getElementById("cert-q2-status").textContent = "ไม่ได้ทำ";
+        document.getElementById("cert-q2-detail").textContent = "ยังไม่ได้ปลดล็อกทำข้อสอบ";
+      } else if (appState.q2.selectedIndex === null) {
+        document.getElementById("cert-q2-status").textContent = "หมดเวลา";
+        document.getElementById("cert-q2-detail").textContent = "หมดเวลา 30 วินาที (ไม่ได้เลือกคำตอบ)";
+      } else {
+        document.getElementById("cert-q2-status").textContent = `${appState.q2.timeTaken} วิ`;
+        document.getElementById("cert-q2-detail").textContent = `เลือกข้อ ${THAI_LETTERS[appState.q2.selectedIndex]}. ${gameConfig.q2.options[appState.q2.selectedIndex]}`;
+      }
+
+      document.getElementById("cert-q3-time-badge").textContent = appState.q3.isTimeout
+        ? "ครบกำหนด 120 วินาที"
+        : `ใช้เวลา ${appState.q3.timeTaken} วินาที`;
+      document.getElementById("cert-q3-answer").textContent = appState.q3.answerText;
+      document.getElementById("cert-timestamp").textContent = appState.q3.completedAt;
+      document.getElementById("cert-seal").textContent = appState.q3.verificationSeal;
+    }
+
+    function copySummaryText() {
+      const q1Ans = appState.q1.selectedIndex !== null
+        ? `ข้อ ${THAI_LETTERS[appState.q1.selectedIndex]}. ${gameConfig.q1.options[appState.q1.selectedIndex]}`
+        : "ไม่ได้ตอบ/หมดเวลา";
+      const q2Ans = appState.q2.selectedIndex !== null
+        ? `ข้อ ${THAI_LETTERS[appState.q2.selectedIndex]}. ${gameConfig.q2.options[appState.q2.selectedIndex]}`
+        : "ไม่ได้ตอบ/หมดเวลา";
+
+      const summary = [
+        `[Guild Quest 654355 กายภาพบำบัดทางระบบประสาท 2]`,
+        `นิสิต: ${appState.studentId} ${appState.studentName} (${appState.group})`,
+        `Quest 1: ${q1Ans}`,
+        `Quest 2: ${q2Ans}`,
+        `Quest 3 (ปฏิบัติการ): ${appState.q3.answerText}`,
+        `เวลาส่ง: ${appState.q3.completedAt} | Seal: ${appState.q3.verificationSeal}`
+      ].join("\n");
+
+      const tempInput = document.createElement("textarea");
+      tempInput.value = summary;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand("copy");
+      document.body.removeChild(tempInput);
+
+      showToast("คัดลอกข้อความสรุปผลเรียบร้อยแล้ว!", "success");
+    }
+
+    // -------------------------------------------------------------------------
+    // 8. GAME MASTER (GM) TEACHER PANEL LOGIC
+    // -------------------------------------------------------------------------
+    function openGmAuthModal() {
+      document.getElementById("gm-password-input").value = "";
+      const modal = document.getElementById("gm-auth-modal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+      setTimeout(() => document.getElementById("gm-password-input").focus(), 100);
+    }
+
+    function closeModal(id) {
+      const modal = document.getElementById(id);
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function verifyGmPassword() {
+      const val = document.getElementById("gm-password-input").value.trim();
+      if (val !== gameConfig.gmPassword) {
+        showToast("รหัสผ่าน GM ไม่ถูกต้องครับ", "error");
+        return;
+      }
+      closeModal("gm-auth-modal");
+      populateGmPanel();
+      const panel = document.getElementById("gm-panel-modal");
+      panel.classList.remove("hidden");
+      panel.classList.add("flex");
+    }
+
+    function populateGmPanel() {
+      // Show secret auto-graded scores to GM only
+      const gmScoreBox = document.getElementById("gm-secret-score-summary");
+      if (appState.loggedIn) {
+        const autoTotal = (appState.q1.score + appState.q2.score).toFixed(2);
+        gmScoreBox.innerHTML = `
+          <p><strong>ผู้เล่น:</strong> ${appState.studentId} ${appState.studentName} (${appState.group})</p>
+          <p><strong>คะแนน Q1 + Q2 (ซ่อนจากนิสิต):</strong> <span class="text-gold-300 font-bold">${autoTotal} / 1.00 คะแนน</span> (Q1: ${appState.q1.score.toFixed(2)}, Q2: ${appState.q2.score.toFixed(2)})</p>
+        `;
+      } else {
+        gmScoreBox.textContent = "ยังไม่มีนิสิตลงทะเบียนทำแบบทดสอบบนเครื่องนี้";
+      }
+
+      document.getElementById("gm-pass-1").value = gameConfig.passcodes.q1;
+      document.getElementById("gm-pass-2").value = gameConfig.passcodes.q2;
+      document.getElementById("gm-pass-3").value = gameConfig.passcodes.q3;
+
+      document.getElementById("gm-q1-text").value = gameConfig.q1.question;
+      [0, 1, 2].forEach((i) => {
+        document.getElementById(`gm-q1-opt${i}`).value = gameConfig.q1.options[i] || "";
+      });
+      document.getElementById("gm-q1-correct").value = String(gameConfig.q1.correctIndex);
+
+      document.getElementById("gm-q2-text").value = gameConfig.q2.question;
+      [0, 1, 2].forEach((i) => {
+        document.getElementById(`gm-q2-opt${i}`).value = gameConfig.q2.options[i] || "";
+      });
+      document.getElementById("gm-q2-correct").value = String(gameConfig.q2.correctIndex);
+
+      document.getElementById("gm-q3-text").value = gameConfig.q3.question;
+    }
+
+    function saveGmSettings() {
+      gameConfig.passcodes.q1 = document.getElementById("gm-pass-1").value.trim().toUpperCase() || "PNS1";
+      gameConfig.passcodes.q2 = document.getElementById("gm-pass-2").value.trim().toUpperCase() || "PNS2";
+      gameConfig.passcodes.q3 = document.getElementById("gm-pass-3").value.trim().toUpperCase() || "LAB3";
+
+      gameConfig.q1.question = document.getElementById("gm-q1-text").value.trim();
+      gameConfig.q1.options = [0, 1, 2].map((i) => document.getElementById(`gm-q1-opt${i}`).value.trim());
+      gameConfig.q1.correctIndex = parseInt(document.getElementById("gm-q1-correct").value, 10);
+
+      gameConfig.q2.question = document.getElementById("gm-q2-text").value.trim();
+      gameConfig.q2.options = [0, 1, 2].map((i) => document.getElementById(`gm-q2-opt${i}`).value.trim());
+      gameConfig.q2.correctIndex = parseInt(document.getElementById("gm-q2-correct").value, 10);
+
+      gameConfig.q3.question = document.getElementById("gm-q3-text").value.trim();
+
+      try {
+        localStorage.setItem(STORAGE_KEY_CONFIG, JSON.stringify(gameConfig));
+      } catch (e) {}
+
+      closeModal("gm-panel-modal");
+      showToast("บันทึกการตั้งค่า GM เรียบร้อยแล้ว!", "success");
+
+      if (appState.loggedIn) {
+        renderQuestBoard();
+      }
+    }
+
+    function resetStudentProgressOnDevice() {
+      localStorage.removeItem(STORAGE_KEY_STATE);
+      if (activeTimers[1]) clearInterval(activeTimers[1]);
+      if (activeTimers[2]) clearInterval(activeTimers[2]);
+      if (activeTimers[3]) clearInterval(activeTimers[3]);
+
+      appState = {
+        loggedIn: false,
+        studentId: "",
+        studentName: "",
+        studentNo: "",
+        group: "",
+        q1: { status: "locked", startTime: null, selectedIndex: null, score: 0, timeTaken: null },
+        q2: { status: "locked", startTime: null, selectedIndex: null, score: 0, timeTaken: null },
+        q3: { status: "locked", startTime: null, answerText: "", timeTaken: null, isTimeout: false, completedAt: null, verificationSeal: "" }
+      };
+
+      selectedGroupTemp = "";
+      document.querySelectorAll(".group-btn").forEach((btn) => {
+        btn.classList.add("border-gray-700", "bg-tavern-900/90");
+        btn.classList.remove("border-emerald-400", "bg-emerald-500/20", "ring-2", "ring-emerald-400/40");
+      });
+      document.getElementById("student-select").value = "";
+      document.getElementById("student-search-input").value = "";
+      populateStudentDropdown(STUDENTS_ROSTER);
+
+      document.getElementById("certificate-section").classList.add("hidden");
+      document.getElementById("view-board").classList.add("hidden");
+      document.getElementById("view-login").classList.remove("hidden");
+
+      closeModal("gm-panel-modal");
+      showToast("ล้างข้อมูลการเล่นบนเครื่องนี้เรียบร้อยแล้ว พร้อมเริ่มทดสอบใหม่!", "info");
+    }
+
+    function downloadConfiguredHtml() {
+      // Embed current gameConfig into DEFAULT_CONFIG inside downloaded file so teacher can share pre-configured HTML
+      saveGmSettings();
+      let htmlSource = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+      const configRegex = /const DEFAULT_CONFIG = \{[\s\S]*?\n    \};/;
+      const replacement = `const DEFAULT_CONFIG = ${JSON.stringify(gameConfig, null, 6)};`;
+      if (configRegex.test(htmlSource)) {
+        htmlSource = htmlSource.replace(configRegex, replacement);
+      }
+
+      const blob = new Blob([htmlSource], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "Guild_Quest_654355_PNS.html";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("ดาวน์โหลดไฟล์ HTML พร้อมใช้งานเรียบร้อยแล้ว!", "success");
+    }
+  </script>
+</body>
+</html>
